@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none" role="img" aria-label="ClarFlow Cloud">
+  <!-- Rice-paper canvas (full bleed, matches site brand #F9F9F6) -->
+  <rect x="0" y="0" width="512" height="512" fill="#F9F9F6"/>
+  <rect x="22" y="22" width="468" height="468" rx="92" stroke="#2C4A3E" stroke-opacity="0.14" stroke-width="4"/>
+  <!-- Faint water ring -->
+  <circle cx="256" cy="256" r="196" stroke="#2C4A3E" stroke-opacity="0.06" stroke-width="2"/>
+  <!-- Brand emblem: bold cloud + flowing water, enlarged for small-size legibility -->
+  <g transform="translate(256 256) scale(1.22) translate(-256 -256)">
+    <path d="M128 294C128 249 164 214 208 214C219 168 260 134 308 134C366 134 414 180 414 238C414 244 413 250 412 256"
+          stroke="#2C4A3E" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M98 308C158 308 192 272 256 272C320 272 354 308 414 308"
+          stroke="#2C4A3E" stroke-width="26" stroke-linecap="round"/>
+    <path d="M142 362C190 362 220 336 268 336C312 336 338 356 378 360"
+          stroke="#6B7A72" stroke-width="19" stroke-linecap="round"/>
+    <path d="M196 402C226 402 246 390 276 390C302 390 320 398 342 400"
+          stroke="#6B7A72" stroke-opacity="0.7" stroke-width="13" stroke-linecap="round"/>
+    <rect x="350" y="130" width="50" height="50" rx="11" fill="#A64A42"/>
+  </g>
+</svg>
