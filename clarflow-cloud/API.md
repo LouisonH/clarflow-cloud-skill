@@ -106,6 +106,7 @@ GET https://clarflow.cn/api/v1/guest/risk-notice
   "claim_guide": "当需要动态功能时，请先注册并登录 https://clarflow.cn ，在控制台「认领我的主机」输入身份码与支付订单号完成认领；认领成功后旧身份码立即失效，系统会自动为你签发新的设备码并解锁全部动态权限。若身份码丢失，可凭支付订单号通过控制台找回入口或工单联系客服人工核验找回。",
   "pending_ttl_sec": 1200,
   "risk_notice": "极简模式下未绑定澄流云账号的主机，仅可部署 3 套内置模板与纯静态展示类网站；如需 PHP、WordPress、Typecho、云函数、数据库等交互式/动态功能，必须先注册登录澄流云并凭身份码认领该主机。",
+  "risk_notice_version": "20261228-1",
   "templates": ["butterfly", "fuwari", "papermod"]
 }
 ```
@@ -145,6 +146,7 @@ Content-Type: application/json
   "identity_prefix": "cf_id_XXXXXX",
   "notice": "身份码仅显示这一次，请妥善保存；后续下单与认领都需要使用它。",
   "risk_notice": "（同第 3 节 risk_notice 原文）",
+  "risk_notice_version": "20261228-1",
   "claim_guide": "（同第 3 节 claim_guide 原文）"
 }
 ```
@@ -159,21 +161,25 @@ POST https://clarflow.cn/api/v1/guest/orders
 Authorization: Bearer cf_id_...
 Content-Type: application/json
 
-{"plan_id": "micro_monthly", "months": 1, "provider": "alipay", "risk_ack": true}
+{"plan_id": "micro_monthly", "months": 1, "provider": "alipay", "risk_ack": true, "risk_notice_version": "20261228-1"}
 ```
 
-- `risk_ack` 必须为 `true`；省略或为 `false` 时返回 `400` 与 `RISK_ACK_REQUIRED`，并在响应中附带 `risk_notice` 与 `required_confirmation`：
+- `risk_ack` 必须为 `true`；省略或为 `false` 时返回 `400` 与 `RISK_ACK_REQUIRED`，并在响应中附带 `risk_notice`、`risk_notice_version` 与 `required_confirmation`：
 
 ```json
 {
   "code": "RISK_ACK_REQUIRED",
-  "error": "付款前必须完成风险告知与二次确认：请先向用户完整展示风险告知，获得用户明确同意后再携带 risk_ack=true 重新发起下单。",
+  "error": "付款前必须完成风险告知与二次确认：请先向用户完整展示风险告知，获得用户明确同意后再携带 risk_ack=true 与当前 risk_notice_version 重新发起下单。",
   "message": "付款前必须完成风险告知与二次确认",
   "risk_notice": "（同第 3 节 risk_notice 原文）",
+  "risk_notice_version": "20261228-1",
+  "risk_notice_version": "20261228-1",
   "required_confirmation": "我已阅读并同意：未认领主机仅可部署 3 套内置模板与纯静态展示网站，动态功能需注册登录后凭身份码认领",
   "claim_guide": "（同第 3 节 claim_guide 原文）"
 }
 ```
+
+- `risk_notice_version` 必须与 `GET /api/v1/guest/risk-notice`、身份码响应及订单响应中的 `risk_notice_version` 一致；缺失或版本不一致时返回 `400` 与 `RISK_NOTICE_VERSION_MISMATCH`，响应同样附带最新 `risk_notice` 与 `risk_notice_version`，须重新展示并取得用户同意后再下单。
 
 成功返回 `201`（脱敏示例）：
 
@@ -189,6 +195,7 @@ Content-Type: application/json
   "poll_url": "/api/v1/guest/orders/CFP20260101000000A1B2C3D4E5F60718",
   "poll_hint": "请尽快提醒用户完成支付（订单 20 分钟内有效），只向用户展示站内 payment_url（或 qr_url / result_url），不要展示上游支付链接；轮询订单状态时携带 Authorization: Bearer <身份码> 并访问 poll_url，订单未出结果前不要重复下单。",
   "risk_notice": "（同第 3 节 risk_notice 原文）",
+  "risk_notice_version": "20261228-1",
   "claim_guide": "（同第 3 节 claim_guide 原文）",
   "order": {
     "id": "CFP20260101000000A1B2C3D4E5F60718",
@@ -253,6 +260,7 @@ Authorization: Bearer cf_id_...
   "claimed": false,
   "claim_required": true,
   "risk_notice": "（同第 3 节 risk_notice 原文）",
+  "risk_notice_version": "20261228-1",
   "claim_guide": "（同第 3 节 claim_guide 原文）",
   "message": "订单待支付，请提醒用户尽快完成支付（20 分钟内有效），只向用户展示站内 payment_url（或 qr_url / result_url），并在完成后轮询本接口。",
   "payment_url": "https://clarflow.cn/pay/go/CFP20260101000000A1B2C3D4E5F60718",
@@ -290,6 +298,7 @@ Authorization: Bearer cf_id_...
   },
   "account_mode": "guest",
   "risk_notice": "（同第 3 节 risk_notice 原文）",
+  "risk_notice_version": "20261228-1",
   "claim_guide": "（同第 3 节 claim_guide 原文）",
   "allowed_exts": [".html", ".css", ".js", ".json", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff2", ".ico", ".txt", ".xml"],
   "templates": ["butterfly", "fuwari", "papermod"],
@@ -390,6 +399,7 @@ Content-Type: application/json
 | `code` | HTTP 状态 | 含义 |
 | :--- | :--- | :--- |
 | `RISK_ACK_REQUIRED` | 400 | 下单前未展示并确认风险告知 |
+| `RISK_NOTICE_VERSION_MISMATCH` | 400 | `risk_notice_version` 缺失或与当前风险告知版本不一致 |
 | `EXISTING_ORDER_PENDING` | 409 | 已有待支付订单，支付渠道状态暂未确认，已保留原订单 |
 | `ALREADY_PAID` | 409 | 该身份码 / 订单已支付成功，不要重复下单 |
 | `PAYMENT_CREATE_FAILED` | 502 / 503 等 | 支付下单失败，稍后重试并沿用原订单 |
