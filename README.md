@@ -4,6 +4,7 @@
 
 - 官网 / 文档：<https://clarflow.cn> · <https://clarflow.cn/docs>
 - 技能入口：`clarflow-cloud/SKILL.md`
+- 公开接口说明（脱敏请求 / 响应示例）：<https://raw.githubusercontent.com/LouisonH/clarflow-cloud-skill/main/clarflow-cloud/API.md>
 - 许可证：[MIT](LICENSE)
 
 ## 这是什么
@@ -19,7 +20,7 @@
 
 ## 安装
 
-克隆本仓库后，把 `clarflow-cloud/` 目录放到对应助手的技能目录即可。
+克隆本仓库后，把 `clarflow-cloud/` 目录放到对应助手的技能目录即可。下面每个选项都会先用 `mkdir -p` 建好父目录，因此在全新机器上（目标目录还不存在时）也能直接复制成功。
 
 ```bash
 git clone https://github.com/LouisonH/clarflow-cloud-skill.git
@@ -34,16 +35,36 @@ mkdir -p ~/.minimax/skills
 cp -R clarflow-cloud-skill/clarflow-cloud ~/.minimax/skills/clarflow-cloud
 ```
 
-### Claude Code / Codex
+### Claude Code
 
-安装到 `~/.agents/skills/`：
+安装到 Claude Code 文档规定的个人技能目录 `~/.claude/skills/`：
+
+```bash
+mkdir -p ~/.claude/skills
+cp -R clarflow-cloud-skill/clarflow-cloud ~/.claude/skills/clarflow-cloud
+```
+
+### Codex
+
+安装到 Codex 文档规定的用户级技能目录 `~/.agents/skills/`（仅用于 Codex，不会安装到 Claude Code）：
 
 ```bash
 mkdir -p ~/.agents/skills
 cp -R clarflow-cloud-skill/clarflow-cloud ~/.agents/skills/clarflow-cloud
 ```
 
+### 手动阅读（不注册到客户端）
+
+如果你只想把技能文件交给助手手动读取，先建好目录再复制，然后在对话中直接提供 `~/.agent-skills/clarflow-cloud/SKILL.md`（作为附件或在对话中粘贴内容）。复制到该目录不会让 Claude Code、Codex 或 MiniMax Code 自动发现技能：
+
+```bash
+mkdir -p ~/.agent-skills
+cp -R clarflow-cloud-skill/clarflow-cloud ~/.agent-skills/clarflow-cloud
+```
+
 其他支持 Agent Skill 的助手，可以直接把 `clarflow-cloud/SKILL.md` 提供给助手读取；支持 MCP 的 Agent 会走远程 MCP，不支持时由技能改用 REST API。
+
+公开接口说明（含脱敏请求 / 响应示例）：<https://raw.githubusercontent.com/LouisonH/clarflow-cloud-skill/main/clarflow-cloud/API.md>
 
 ## 一句话场景
 
@@ -57,6 +78,7 @@ cp -R clarflow-cloud-skill/clarflow-cloud ~/.agents/skills/clarflow-cloud
 ```
 clarflow-cloud/
   SKILL.md         技能主文件（AI 助手读取的规则与接口说明）
+  API.md           公开接口说明（脱敏请求 / 响应示例）
   README.md        完整介绍（模式对比、场景、价格、FAQ）
   listing.md       上架文案（标题、简介、标签、示例提示词）
   submit-intro.md  投稿用简介合集（短/中/英文文案、标签、平台用法）
